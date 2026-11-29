@@ -1,4 +1,471 @@
-[];
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KSU Gumi Utara Sejati — GUS MART (Koperasi & Umum)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS & JS untuk Peta Interaktif -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        #map { height: 260px; width: 100%; border-radius: 1rem; z-index: 10; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- 1. NAVBAR HEADER UTAMA DENGAN 3 TAB UTAMA -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-slate-950/95 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="#gus-mart" onclick="switchTab('gus-mart')" class="flex items-center gap-3">
+                <img src="logo.jpeg" alt="Logo KSU Gumi Utara Sejati" class="w-10 h-10 rounded-xl object-cover shadow-lg shadow-emerald-900/40">
+                <div>
+                    <span class="block font-bold text-white text-sm sm:text-base leading-tight tracking-tight">KSU GUMI UTARA SEJATI</span>
+                    <span class="block text-xs text-emerald-400 font-medium">Kabupaten Lombok Utara, NTB</span>
+                </div>
+            </a>
+
+            <!-- Menu Navigasi Tengah (Hanya 3 Tab Utama) -->
+            <nav class="hidden md:flex items-center gap-2 text-sm font-medium">
+                <button onclick="switchTab('tentang')" id="nav-tentang" class="tab-btn px-4 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900 transition">Tentang Kami</button>
+                <button onclick="switchTab('gus-mart')" id="nav-gus-mart" class="tab-btn px-4 py-2 rounded-xl text-emerald-400 font-semibold bg-slate-900 border border-slate-800 transition">Gus Mart</button>
+                <button onclick="switchTab('laporan')" id="nav-laporan" class="tab-btn px-4 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900 transition">Laporan</button>
+            </nav>
+
+            <!-- Area Login / Status Anggota di Pojok Kanan Atas -->
+            <div class="flex items-center gap-3">
+                <div id="user-status-area"></div>
+                <button id="mobile-menu-btn" type="button" aria-label="Buka Menu" class="md:hidden p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-emerald-400 hover:text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-900 border-b border-slate-800 px-6 py-5 space-y-3 text-sm">
+            <button onclick="switchTab('tentang'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800">Tentang Kami</button>
+            <button onclick="switchTab('gus-mart'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg text-emerald-400 font-bold">Gus Mart (Sembako)</button>
+            <button onclick="switchTab('laporan'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800">Laporan Keuangan</button>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA DIBAGI MENJADI TAB -->
+    <main class="pt-28 pb-20">
+
+        <!-- ================= TAB 1: TENTANG KAMI ================= -->
+        <section id="tab-tentang" class="tab-content max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+            <div class="text-center space-y-4 pt-8">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-800/60 text-emerald-400 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    KSU Gumi Utara Sejati — Dibentuk Tahun 2021
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+                    Membangun Ekonomi Kerakyatan di <span class="text-emerald-400">Lombok Utara</span>
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed">
+                    Koperasi Serba Usaha (KSU) Gumi Utara Sejati digagas oleh 36 UMKM Kabupaten Lombok Utara (KLU) untuk mewujudkan kemandirian ekonomi yang sejati sesuai cita-cita Bung Hatta.
+                </p>
+            </div>
+
+            <!-- Filosofi Nama -->
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="p-8 rounded-3xl bg-slate-900 border border-slate-800 space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-400 font-extrabold flex items-center justify-center text-xl">G</div>
+                    <h3 class="text-xl font-bold text-amber-400">Gumi</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Artinya Bumi dalam bahasa Sasak (tanah kelahiran di Lombok Utara).</p>
+                </div>
+                <div class="p-8 rounded-3xl bg-slate-900 border border-slate-800 space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 font-extrabold flex items-center justify-center text-xl">U</div>
+                    <h3 class="text-xl font-bold text-emerald-400">Utara</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Berasal dan berpusat di wilayah Kabupaten Lombok Utara (KLU).</p>
+                </div>
+                <div class="p-8 rounded-3xl bg-slate-900 border border-slate-800 space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-500/10 text-teal-400 font-extrabold flex items-center justify-center text-xl">S</div>
+                    <h3 class="text-xl font-bold text-teal-400">Sejati</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Menjadi koperasi yang sesungguhnya yang digagas oleh Bung Hatta.</p>
+                </div>
+            </div>
+
+            <!-- Profil Pembentukan & Komposisi Anggota -->
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="p-8 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
+                    <h3 class="text-lg font-bold text-amber-400 flex items-center gap-2">
+                        <span>📋</span> Komposisi Kelembagaan & Anggota
+                    </h3>
+                    <ul class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <li class="flex justify-between border-b border-slate-800 pb-2">
+                            <span class="text-slate-400">Tahun Pembentukan</span>
+                            <span class="font-bold text-white">2021</span>
+                        </li>
+                        <li class="flex justify-between border-b border-slate-800 pb-2">
+                            <span class="text-slate-400">Pendiri Koperasi</span>
+                            <span class="font-bold text-white">36 UMKM KLU</span>
+                        </li>
+                        <li class="flex justify-between border-b border-slate-800 pb-2">
+                            <span class="text-slate-400">Dewan Pengawas</span>
+                            <span class="font-bold text-white">3 Orang</span>
+                        </li>
+                        <li class="flex justify-between border-b border-slate-800 pb-2">
+                            <span class="text-slate-400">Pengurus Inti</span>
+                            <span class="font-bold text-white">3 Orang</span>
+                        </li>
+                        <li class="flex justify-between border-b border-slate-800 pb-2">
+                            <span class="text-slate-400">Jumlah Anggota</span>
+                            <span class="font-bold text-emerald-400">28 Perempuan | 8 Laki-laki (Total 36)</span>
+                        </li>
+                        <li class="pt-1">
+                            <span class="text-slate-400 block mb-1 font-semibold">Profil Usaha Anggota:</span>
+                            <p class="text-slate-300 text-xs">Semua anggota memiliki usaha yang sudah berjalan di atas dua tahun meliputi: kuliner, restoran dan penginapan, jajanan, kerajinan, pedagang kelontong, suplier, petani, peternakan, hingga perkebunan.</p>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="p-8 rounded-3xl bg-slate-900 border border-slate-800 space-y-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-emerald-400 mb-2">🌟 Visi Koperasi</h3>
+                        <p class="text-xs sm:text-sm text-emerald-200 italic bg-emerald-950/40 p-4 rounded-2xl border border-emerald-900/50">
+                            "Menjadi salah satu koperasi yang sehat, mandiri dan mensejahterakan anggotanya."
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-teal-400 mb-2">🎯 Misi Koperasi</h3>
+                        <ul class="space-y-2 text-xs sm:text-sm text-slate-300">
+                            <li class="flex gap-2"><strong>a.</strong> Memperkuat kelembagaan.</li>
+                            <li class="flex gap-2"><strong>b.</strong> Memberikan pelatihan koperasi kepada anggota.</li>
+                            <li class="flex gap-2"><strong>c.</strong> Memberikan pelatihan produk, pemasaran, keuangan, digital, pengelolaan usaha, dsb kepada anggota.</li>
+                            <li class="flex gap-2"><strong>d.</strong> Memperluas pasar anggota di luar KLU.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: GUS MART (AKTIF SAAT PERTAMA KALI DIBUKA) ================= -->
+        <section id="tab-gus-mart" class="tab-content active max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold tracking-widest uppercase mb-1">
+                        <span>🏷️ Toko Sembako Koperasi</span>
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-white">GUS MART</h2>
+                    <p class="text-slate-400 text-sm mt-1">Terbuka untuk Umum. Anggota terdaftar menikmati harga khusus otomatis.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="btn-usul-produk" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-2">
+                        <span>💡 Usulkan Tambah Produk</span>
+                    </button>
+                    <button id="btn-open-cart" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition flex items-center gap-2 shadow-lg shadow-emerald-900/40 relative">
+                        <span>🛒 Keranjang Belanja</span>
+                        <span id="cart-badge" class="w-5 h-5 rounded-full bg-slate-950 text-emerald-400 text-[10px] font-extrabold flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="shop-access-notice" class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-xs flex items-center justify-between flex-wrap gap-2">
+                <span>🛍️ Berbelanja sebagai <strong>Pembeli Umum</strong>. Ingin harga grosir khusus anggota? Silakan login.</span>
+                <button onclick="openLoginModal()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 transition">Login Anggota</button>
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 text-xs font-semibold">
+                <button onclick="filterCategory('semua', this)" class="cat-btn px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 whitespace-nowrap">Semua Sembako</button>
+                <button onclick="filterCategory('sembako', this)" class="cat-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white whitespace-nowrap">Kebutuhan Pokok</button>
+                <button onclick="filterCategory('pertanian', this)" class="cat-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white whitespace-nowrap">Hasil Tani & Ternak</button>
+            </div>
+
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- ================= TAB 3: LAPORAN ================= -->
+        <section id="tab-laporan" class="tab-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-emerald-400 text-xs font-bold tracking-widest uppercase">Transparansi Koperasi</span>
+                    <h2 class="text-3xl font-extrabold text-white mt-1">Laporan Arus Kas & Histori Transaksi GUS MART</h2>
+                    <p class="text-xs text-slate-400">Pencatatan sirkulasi pemasukan, pengeluaran, dan status pengantaran barang secara transparan.</p>
+                </div>
+                <button onclick="renderDashboard()" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-xs font-semibold hover:text-white">🔄 Refresh Laporan</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+                    <span class="text-xs text-slate-400 font-medium">Total Omzet Penjualan</span>
+                    <h3 id="stat-omzet" class="text-2xl font-extrabold text-emerald-400">Rp 0</h3>
+                </div>
+                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+                    <span class="text-xs text-slate-400 font-medium">Modal Pengadaan (HPP)</span>
+                    <h3 id="stat-modal" class="text-2xl font-extrabold text-amber-400">Rp 0</h3>
+                </div>
+                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+                    <span class="text-xs text-slate-400 font-medium">Margin Bersih Koperasi</span>
+                    <h3 id="stat-margin" class="text-2xl font-extrabold text-teal-400">Rp 0</h3>
+                </div>
+                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+                    <span class="text-xs text-slate-400 font-medium">Total Pesanan</span>
+                    <h3 id="stat-count" class="text-2xl font-extrabold text-indigo-400">0 Transaksi</h3>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden p-6 space-y-4">
+                <h3 class="text-lg font-bold text-white">📑 Histori Transaksi & Status Pengantaran</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-950 text-slate-400 uppercase font-bold text-[10px]">
+                            <tr>
+                                <th class="p-3">ID Invoice</th>
+                                <th class="p-3">Nama Pemesan</th>
+                                <th class="p-3">Item Sembako</th>
+                                <th class="p-3">Total (+Ongkir)</th>
+                                <th class="p-3">Metode / Lokasi</th>
+                                <th class="p-3">Status Pengantaran</th>
+                                <th class="p-3 text-center">Aksi / Konfirmasi Tiba</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-table-body" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 border-t border-slate-800/80 py-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+                <span class="font-bold text-white text-base">KSU GUMI UTARA SEJATI</span>
+                <p class="text-xs text-slate-400 mt-1">&copy; 2026 KSU Gumi Utara Sejati. Lombok Utara, NTB.</p>
+            </div>
+            <a href="https://wa.me/6281944502860?text=Halo%2C%20saya%20tertarik%20dengan%20KSU%20Gumi%20Utara%20Sejati" target="_blank" class="px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+                Hubungi Admin via WhatsApp
+            </a>
+        </div>
+    </footer>
+
+    <!-- TOMBOL WA FLOATING -->
+    <a href="https://wa.me/6281944502860?text=Halo%2C%20saya%20tertarik%20dengan%20KSU%20Gumi%20Utara%20Sejati" target="_blank" class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition duration-300">
+        <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+    </a>
+
+    <!-- MODAL LOGIN ANGGOTA -->
+    <div id="modal-login" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-8 rounded-3xl max-w-md w-full space-y-6 shadow-2xl">
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 font-bold flex items-center justify-center mx-auto text-xl">🔑</div>
+                <h3 class="text-2xl font-bold text-white">Login Verifikasi Anggota</h3>
+                <p class="text-xs text-slate-400">Masukkan ID & Nama salah satu dari 36 Anggota Resmi Koperasi.</p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-950 text-[11px] text-emerald-400 border border-slate-800 max-h-36 overflow-y-auto">
+                💡 <strong>Contoh ID Anggota (36 Pendiri KLU):</strong><br>
+                • GUS-001: Dadang Syarif Hidayatulloh | GUS-002: Nina Hernindiah<br>
+                • GUS-033: Masdiyanto | ... hingga GUS-036.
+            </div>
+
+            <form id="form-login" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nomor ID Anggota</label>
+                    <input type="text" id="login-id" placeholder="Contoh: GUS-001" required class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm uppercase">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Lengkap Anggota</label>
+                    <input type="text" id="login-nama" placeholder="Nama sesuai daftar anggota" required class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm">
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeLoginModal()" class="w-1/2 py-3.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs hover:bg-slate-700">Batal</button>
+                    <button type="submit" class="w-1/2 py-3.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs hover:bg-emerald-400 transition shadow-lg shadow-emerald-900/40">Verifikasi Masuk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL KERANJANG & CHECKOUT MAPS -->
+    <div id="modal-cart" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 md:p-8 rounded-3xl max-w-2xl w-full space-y-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <span>🛒 Keranjang & Pengantaran</span>
+                    <span id="cart-mode-badge" class="text-xs text-emerald-400 font-normal">(Harga Umum)</span>
+                </h3>
+                <button onclick="closeCartModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+            </div>
+
+            <!-- TABEL DAFTAR BELANJAAN -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/70">
+                <table class="w-full text-left text-xs text-slate-300">
+                    <thead class="bg-slate-950 text-slate-400 uppercase font-bold text-[10px] border-b border-slate-800">
+                        <tr>
+                            <th class="p-3">No</th>
+                            <th class="p-3">Produk</th>
+                            <th class="p-3 text-right">Harga</th>
+                            <th class="p-3 text-center">Jumlah</th>
+                            <th class="p-3 text-right">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart-items-container" class="divide-y divide-slate-800/80"></tbody>
+                </table>
+            </div>
+
+            <div class="border-t border-slate-800 pt-3 space-y-1 text-xs">
+                <div class="flex justify-between text-slate-300">
+                    <span>Subtotal Belanja:</span>
+                    <span id="cart-subtotal" class="font-bold">Rp 0</span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span>Estimasi Berat Total:</span>
+                    <span id="cart-total-weight" class="font-bold text-amber-400">0 Kg</span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span>Biaya Pengantaran (<span id="distance-text">0 km</span>):</span>
+                    <span id="delivery-cost-display" class="font-bold text-teal-400">Rp 0</span>
+                </div>
+                <div class="flex justify-between text-sm pt-2 border-t border-slate-800">
+                    <span class="text-slate-200 font-bold">Total Keseluruhan:</span>
+                    <span id="cart-total" class="font-extrabold text-emerald-400 text-base">Rp 0</span>
+                </div>
+            </div>
+
+            <form id="form-checkout" class="space-y-4 pt-2 border-t border-slate-800">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">📦 Metode Pengantaran & Alamat</h4>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Pemesan</label>
+                        <input type="text" id="guest-nama" placeholder="Nama Anda" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">No. WhatsApp</label>
+                        <input type="text" id="guest-hp" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Pilihan Layanan Pengantaran</label>
+                    <select id="checkout-method" onchange="toggleDeliveryOptions()" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                        <option value="Diantar ke Alamat Pemesan">🚚 Ya, Diantar ke Alamat (Pilih Titik di Peta)</option>
+                        <option value="Diambil Sendiri di Koperasi">🚶‍♂️ Tidak Diantar (Ambil Sendiri di Koperasi - Gratis Ongkir)</option>
+                    </select>
+                </div>
+
+                <!-- PETA INTERAKTIF & ALAMAT OTOMATIS -->
+                <div id="delivery-maps-section" class="space-y-3 p-3 rounded-2xl bg-slate-950 border border-slate-800">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="font-bold text-emerald-400">🗺️ Pilih Titik Lokasi di Peta (Klik / Geser Pin)</span>
+                        <button type="button" onclick="detectUserLocation()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px]">📍 Gunakan GPS Saya</button>
+                    </div>
+                    
+                    <div id="map"></div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-slate-400 text-[10px] mb-1">Latitude</label>
+                            <input type="text" id="dest-lat" readonly class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 text-[10px] mb-1">Longitude</label>
+                            <input type="text" id="dest-lng" readonly class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Detail Alamat Lengkap (Terisi Otomatis / Bisa Ketik Manual)</label>
+                    <textarea id="checkout-note" placeholder="Klik lokasi pada peta atau ketik detail alamat (Dusun, Desa, Kecamatan)..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs h-20"></textarea>
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeCartModal()" class="w-1/2 py-3 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold hover:bg-slate-700">Tutup</button>
+                    <button type="submit" class="w-1/2 py-3 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 shadow-lg shadow-emerald-900/40">Kirim Pesanan ke WhatsApp 🚀</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL USUL PRODUK -->
+    <div id="modal-usul" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-8 rounded-3xl max-w-md w-full space-y-6">
+            <div class="text-center">
+                <h3 class="text-xl font-bold text-white">Usulkan Produk Sembako Baru</h3>
+                <p class="text-xs text-slate-400 mt-1">Usulkan barang kebutuhan yang ingin disediakan oleh koperasi.</p>
+            </div>
+            <form id="form-usul" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Barang / Sembako</label>
+                    <input type="text" id="usul-nama" required placeholder="Contoh: Tepung Terigu 1kg" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Estimasi Harga (Rp)</label>
+                    <input type="number" id="usul-harga" required placeholder="14000" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Keterangan / Alasan</label>
+                    <textarea id="usul-ket" required placeholder="Banyak warga yang memerlukan..." class="w-full px-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs h-20"></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeUsulModal()" class="w-1/2 py-3 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Batal</button>
+                    <button type="submit" class="w-1/2 py-3 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">Kirim Usulan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT APLIKASI -->
+    <script>
+        const validMembers = [
+            { id: "GUS-001", nama: "Dadang Syarif Hidayatulloh" },
+            { id: "GUS-002", nama: "Nina Hernindiah" },
+            { id: "GUS-003", nama: "Muharar Muslim" },
+            { id: "GUS-004", nama: "Dayu" },
+            { id: "GUS-005", nama: "Eri" },
+            { id: "GUS-006", nama: "Hj. Suciatun" },
+            { id: "GUS-007", nama: "Marnim" },
+            { id: "GUS-008", nama: "Muji Budiawati" },
+            { id: "GUS-009", nama: "Indah Pujiwati" },
+            { id: "GUS-010", nama: "R. Agus Setiawan" },
+            { id: "GUS-011", nama: "Wisnu supanga" },
+            { id: "GUS-012", nama: "Nuri Maulina" },
+            { id: "GUS-013", nama: "Siti Julaeha" },
+            { id: "GUS-014", nama: "Andi Juandi" },
+            { id: "GUS-015", nama: "Asma" },
+            { id: "GUS-016", nama: "Yuli" },
+            { id: "GUS-017", nama: "Ewik" },
+            { id: "GUS-018", nama: "Dewi" },
+            { id: "GUS-019", nama: "Masmunisri" },
+            { id: "GUS-020", nama: "Saebah" },
+            { id: "GUS-021", nama: "Suhar" },
+            { id: "GUS-022", nama: "Ani" },
+            { id: "GUS-023", nama: "Warniati" },
+            { id: "GUS-024", nama: "Yulisda Ainun" },
+            { id: "GUS-025", nama: "Elmi" },
+            { id: "GUS-026", nama: "Ferdy" },
+            { id: "GUS-027", nama: "Baiq Hartini" },
+            { id: "GUS-028", nama: "Noer Hamidi" },
+            { id: "GUS-029", nama: "R. Putra Anom" },
+            { id: "GUS-030", nama: "Faiz" },
+            { id: "GUS-031", nama: "Masdi" },
+            { id: "GUS-032", nama: "Culin" },
+            { id: "GUS-033", nama: "Masdiyanto" },
+            { id: "GUS-034", nama: "Manggustang" },
+            { id: "GUS-035", nama: "lin" },
+            { id: "GUS-036", nama: "Melihat Suara" }
+        ];
+
+        const initialProducts = [
+            { id: 1, nama: "Beras Super KLU 5kg", kategori: "sembako", hargaAnggota: 65000, hargaUmum: 72000, modal: 60000, berat: 5.0, stok: 45, deskripsi: "Beras putih lokal Lombok Utara kualitas super." },
+            { id: 2, nama: "Minyak Goreng Premium 2L", kategori: "sembako", hargaAnggota: 32000, hargaUmum: 36000, modal: 30000, berat: 2.0, stok: 30, deskripsi: "Minyak kelapa sawit jernih kemasan 2 liter." },
+            { id: 3, nama: "Gula Pasir Putih 1kg", kategori: "sembako", hargaAnggota: 16500, hargaUmum: 18500, modal: 15500, berat: 1.0, stok: 60, deskripsi: "Gula murni manis higienis kemasan 1kg." },
+            { id: 4, nama: "Telur Ayam Ras (1 Karpet)", kategori: "pertanian", hargaAnggota: 49000, hargaUmum: 55000, modal: 46000, berat: 1.5, stok: 25, deskripsi: "Telur segar hasil peternakan lokal." }
+        ];
+
+        let products = JSON.parse(localStorage.getItem('ksu_products')) || initialProducts;
+        let cart = [];
         let currentUser = JSON.parse(localStorage.getItem('ksu_logged_user')) || null;
         let transactions = JSON.parse(localStorage.getItem('ksu_transactions')) || [];
 
@@ -7,22 +474,36 @@
         let leafletMap = null;
         let userMarker = null;
 
+        // Helper pembulatan harga tanpa koma / desimal
+        function roundPrice(num) {
+            return Math.round(Number(num) || 0);
+        }
+
+        function formatRupiah(num) {
+            return 'Rp ' + roundPrice(num).toLocaleString('id-ID', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             renderUserStatus();
             renderProducts('semua');
             renderDashboard();
             setupEventListeners();
+            switchTab('gus-mart');
         });
 
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.getElementById('tab-' + tabId).classList.add('active');
+            const targetTab = document.getElementById('tab-' + tabId);
+            if (targetTab) targetTab.classList.add('active');
 
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.className = "tab-btn px-4 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900 transition";
             });
             const activeBtn = document.getElementById('nav-' + tabId);
-            if(activeBtn) {
+            if (activeBtn) {
                 activeBtn.className = "tab-btn px-4 py-2 rounded-xl text-emerald-400 font-semibold bg-slate-900 border border-slate-800 transition";
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -126,7 +607,7 @@
                         <button onclick="logout()" class="ml-2 text-red-400 hover:text-red-300 font-bold">Keluar</button>
                     </div>
                 `;
-                if(notice) {
+                if (notice) {
                     notice.className = "p-4 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-emerald-300 text-xs flex items-center justify-between flex-wrap gap-2";
                     notice.innerHTML = `<span>✨ Status: Terverifikasi sebagai <strong>Anggota Koperasi (${currentUser.nama})</strong>. Otomatis menikmati Harga Khusus & Diskon Ongkir!</span>`;
                 }
@@ -136,7 +617,7 @@
                         Login Anggota 🔑
                     </button>
                 `;
-                if(notice) {
+                if (notice) {
                     notice.className = "p-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-xs flex items-center justify-between flex-wrap gap-2";
                     notice.innerHTML = `<span>🛍️ Berbelanja sebagai <strong>Pembeli Umum</strong>. Ingin harga grosir khusus anggota? Silakan login.</span><button onclick="openLoginModal()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 transition">Login Anggota</button>`;
                 }
@@ -176,7 +657,7 @@
             const filtered = category === 'semua' ? products : products.filter(p => p.kategori === category);
 
             filtered.forEach(p => {
-                const priceToShow = currentUser ? p.hargaAnggota : p.hargaUmum;
+                const priceToShow = roundPrice(currentUser ? p.hargaAnggota : p.hargaUmum);
                 const card = document.createElement('div');
                 card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-emerald-500/50 transition";
                 card.innerHTML = `
@@ -190,7 +671,7 @@
                     </div>
                     <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
                         <div>
-                            <span class="block text-lg font-extrabold text-emerald-400">Rp ${priceToShow.toLocaleString('id-ID')}</span>
+                            <span class="block text-lg font-extrabold text-emerald-400">${formatRupiah(priceToShow)}</span>
                             <span class="block text-[10px] text-slate-400">${currentUser ? 'Harga Spesial Anggota' : 'Harga Umum'}</span>
                         </div>
                         <button onclick="addToCart(${p.id})" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition shadow-md shadow-emerald-950">
@@ -202,11 +683,13 @@
             });
         }
 
-        function filterCategory(cat) {
+        function filterCategory(cat, el) {
             document.querySelectorAll('.cat-btn').forEach(btn => {
                 btn.className = "cat-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white whitespace-nowrap";
             });
-            event.target.className = "cat-btn px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 whitespace-nowrap";
+            if (el) {
+                el.className = "cat-btn px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 whitespace-nowrap";
+            }
             renderProducts(cat);
         }
 
@@ -277,12 +760,13 @@
             let totalWeight = 0;
 
             cart.forEach(item => {
-                const activePrice = currentUser ? item.hargaAnggota : item.hargaUmum;
+                const activePrice = roundPrice(currentUser ? item.hargaAnggota : item.hargaUmum);
                 subtotal += activePrice * item.qty;
                 totalWeight += (item.berat || 1) * item.qty;
             });
 
-            document.getElementById('cart-subtotal').innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
+            subtotal = roundPrice(subtotal);
+            document.getElementById('cart-subtotal').innerText = formatRupiah(subtotal);
             document.getElementById('cart-total-weight').innerText = `${totalWeight.toFixed(1)} Kg`;
 
             const method = document.getElementById('checkout-method').value;
@@ -299,15 +783,15 @@
                 const ratePerKm = currentUser ? 2000 : 4000;
                 const ratePerKg = currentUser ? 1000 : 2000;
                 
-                deliveryCost = (distance * ratePerKm) + (totalWeight * ratePerKg);
+                deliveryCost = roundPrice((distance * ratePerKm) + (totalWeight * ratePerKg));
                 if (deliveryCost < 5000 && distance > 0) deliveryCost = currentUser ? 5000 : 10000;
             } else {
                 document.getElementById('distance-text').innerText = `0 km (Ambil Sendiri)`;
             }
 
-            document.getElementById('delivery-cost-display').innerText = `Rp ${deliveryCost.toLocaleString('id-ID')}`;
-            const grandTotal = subtotal + deliveryCost;
-            document.getElementById('cart-total').innerText = `Rp ${grandTotal.toLocaleString('id-ID')}`;
+            document.getElementById('delivery-cost-display').innerText = formatRupiah(deliveryCost);
+            const grandTotal = roundPrice(subtotal + deliveryCost);
+            document.getElementById('cart-total').innerText = formatRupiah(grandTotal);
 
             return { subtotal, totalWeight, deliveryCost, distance, grandTotal };
         }
@@ -346,30 +830,29 @@
             }
 
             if (cart.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Keranjang belanja kosong.</p>`;
+                container.innerHTML = `<tr><td colspan="5" class="p-4 text-xs text-slate-400 text-center">Keranjang belanja kosong.</td></tr>`;
                 calculateDelivery();
                 return;
             }
 
             cart.forEach((item, index) => {
-                const activePrice = currentUser ? item.hargaAnggota : item.hargaUmum;
-                const subtotal = activePrice * item.qty;
+                const activePrice = roundPrice(currentUser ? item.hargaAnggota : item.hargaUmum);
+                const subtotal = roundPrice(activePrice * item.qty);
 
-                const row = document.createElement('div');
-                row.className = "py-3 flex items-center justify-between gap-2 text-xs";
+                const row = document.createElement('tr');
+                row.className = "hover:bg-slate-900/60 transition";
                 row.innerHTML = `
-                    <div>
-                        <span class="font-bold text-white block">${item.nama}</span>
-                        <span class="text-slate-400">Rp ${activePrice.toLocaleString('id-ID')} x ${item.qty}</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+                    <td class="p-3 text-slate-400">${index + 1}</td>
+                    <td class="p-3 font-bold text-white">${item.nama}</td>
+                    <td class="p-3 text-right text-slate-300 whitespace-nowrap">${formatRupiah(activePrice)}</td>
+                    <td class="p-3 text-center">
+                        <div class="inline-flex items-center bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
                             <button type="button" onclick="changeQty(${index}, -1)" class="px-2 py-1 text-slate-300 hover:bg-slate-800">-</button>
-                            <span class="px-2 font-bold text-white">${item.qty}</span>
+                            <span class="px-2.5 font-bold text-white">${item.qty}</span>
                             <button type="button" onclick="changeQty(${index}, 1)" class="px-2 py-1 text-slate-300 hover:bg-slate-800">+</button>
                         </div>
-                        <span class="font-bold text-emerald-400 min-w-[70px] text-right">Rp ${subtotal.toLocaleString('id-ID')}</span>
-                    </div>
+                    </td>
+                    <td class="p-3 text-right font-bold text-emerald-400 whitespace-nowrap">${formatRupiah(subtotal)}</td>
                 `;
                 container.appendChild(row);
             });
@@ -400,12 +883,13 @@
             let totalModal = 0;
 
             cart.forEach(item => {
-                const activePrice = currentUser ? item.hargaAnggota : item.hargaUmum;
-                totalModal += item.modal * item.qty;
-                itemListText += `- ${item.nama} (${item.qty}x) @Rp ${activePrice.toLocaleString('id-ID')}%0A`;
+                const activePrice = roundPrice(currentUser ? item.hargaAnggota : item.hargaUmum);
+                const lineTotal = roundPrice(activePrice * item.qty);
+                totalModal += roundPrice(item.modal) * item.qty;
+                itemListText += `- ${item.nama} (${item.qty}x) @${formatRupiah(activePrice)} = ${formatRupiah(lineTotal)}%0A`;
             });
 
-            const marginBersih = calc.subtotal - totalModal;
+            const marginBersih = roundPrice(calc.subtotal - totalModal);
             const destLat = document.getElementById('dest-lat').value;
             const destLng = document.getElementById('dest-lng').value;
             const mapsLink = metode.includes('Diantar') ? `https://maps.google.com/?q=${destLat},${destLng}` : 'Ambil Sendiri di Koperasi';
@@ -415,13 +899,13 @@
                 nama: pemesanNama,
                 hp: pemesanHp,
                 items: [...cart],
-                omzet: calc.grandTotal,
-                modal: totalModal,
+                omzet: roundPrice(calc.grandTotal),
+                modal: roundPrice(totalModal),
                 margin: marginBersih,
                 metode: metode,
                 berat: calc.totalWeight,
                 jarak: calc.distance,
-                ongkir: calc.deliveryCost,
+                ongkir: roundPrice(calc.deliveryCost),
                 maps: mapsLink,
                 catatan: catatan,
                 status: 'Menunggu Konfirmasi',
@@ -432,7 +916,7 @@
             transactions.unshift(newTx);
             localStorage.setItem('ksu_transactions', JSON.stringify(transactions));
 
-            const waText = `Halo Admin KSU Gumi Utara Sejati,%0A%0ASaya ingin memesan sembako via *GUS MART*:%0A%0A*No Invoice:* ${invoiceId}%0A*Pemesan:* ${pemesanNama}%0A*Kontak:* ${pemesanHp}%0A*Metode:* ${metode}%0A*Jarak Kurir:* ${calc.distance.toFixed(2)} km%0A*Estimasi Berat:* ${calc.totalWeight.toFixed(1)} Kg%0A*Ongkir:* Rp ${calc.deliveryCost.toLocaleString('id-ID')}%0A*Titik Maps Tujuan:* ${mapsLink}%0A*Alamat Lengkap:* ${catatan || '-'}%0A%0A*Daftar Belanja:*%0A${itemListText}%0A*Total Bayar (+Ongkir):* Rp ${calc.grandTotal.toLocaleString('id-ID')}%0A%0AMohon segera diproses ya. Terima kasih!`;
+            const waText = `Halo Admin KSU Gumi Utara Sejati,%0A%0ASaya ingin memesan sembako via *GUS MART*:%0A%0A*No Invoice:* ${invoiceId}%0A*Pemesan:* ${pemesanNama}%0A*Kontak:* ${pemesanHp}%0A*Metode:* ${metode}%0A*Jarak Kurir:* ${calc.distance.toFixed(2)} km%0A*Estimasi Berat:* ${calc.totalWeight.toFixed(1)} Kg%0A*Ongkir:* ${formatRupiah(calc.deliveryCost)}%0A*Titik Maps Tujuan:* ${mapsLink}%0A*Alamat Lengkap:* ${catatan || '-'}%0A%0A*Daftar Belanja:*%0A${itemListText}%0A*Total Bayar (+Ongkir):* ${formatRupiah(calc.grandTotal)}%0A%0AMohon segera diproses ya. Terima kasih!`;
 
             cart = [];
             updateCartBadge();
@@ -449,16 +933,16 @@
             let totalMargin = 0;
 
             transactions.forEach(tx => {
-                if(tx.status === 'Sukses' || tx.status === 'Menunggu Konfirmasi') {
-                    totalOmzet += tx.omzet;
-                    totalModal += tx.modal;
-                    totalMargin += tx.margin;
+                if (tx.status === 'Sukses' || tx.status === 'Menunggu Konfirmasi') {
+                    totalOmzet += roundPrice(tx.omzet);
+                    totalModal += roundPrice(tx.modal);
+                    totalMargin += roundPrice(tx.margin);
                 }
             });
 
-            document.getElementById('stat-omzet').innerText = `Rp ${totalOmzet.toLocaleString('id-ID')}`;
-            document.getElementById('stat-modal').innerText = `Rp ${totalModal.toLocaleString('id-ID')}`;
-            document.getElementById('stat-margin').innerText = `Rp ${totalMargin.toLocaleString('id-ID')}`;
+            document.getElementById('stat-omzet').innerText = formatRupiah(totalOmzet);
+            document.getElementById('stat-modal').innerText = formatRupiah(totalModal);
+            document.getElementById('stat-margin').innerText = formatRupiah(totalMargin);
             document.getElementById('stat-count').innerText = `${transactions.length} Transaksi`;
 
             const tbody = document.getElementById('transaction-table-body');
@@ -488,7 +972,7 @@
                         <span class="text-[10px] text-slate-400">${tx.hp}</span>
                     </td>
                     <td class="p-3 text-slate-300 max-w-xs truncate" title="${itemsSummary}">${itemsSummary}</td>
-                    <td class="p-3 font-bold text-emerald-400">Rp ${tx.omzet.toLocaleString('id-ID')} <br><span class="text-[9px] text-teal-400 font-normal">(Ongkir: Rp ${(tx.ongkir||0).toLocaleString('id-ID')})</span></td>
+                    <td class="p-3 font-bold text-emerald-400">${formatRupiah(tx.omzet)} <br><span class="text-[9px] text-teal-400 font-normal">(Ongkir: ${formatRupiah(tx.ongkir || 0)})</span></td>
                     <td class="p-3 text-slate-300">
                         ${tx.metode}<br>
                         ${tx.maps.includes('http') ? `<a href="${tx.maps}" target="_blank" class="text-amber-400 underline text-[10px]">📍 Buka Maps (${(tx.jarak||0).toFixed(1)} km)</a>` : ''}
@@ -561,10 +1045,10 @@
         document.getElementById('form-usul').addEventListener('submit', (e) => {
             e.preventDefault();
             const nama = document.getElementById('usul-nama').value;
-            const harga = document.getElementById('usul-harga').value;
+            const harga = roundPrice(document.getElementById('usul-harga').value);
             const ket = document.getElementById('usul-ket').value;
 
-            const text = `Halo Pengurus KSU Gumi Utara Sejati,%0A%0ASaya ingin mengusulkan produk sembako baru untuk GUS MART:%0A*Nama Barang:* ${nama}%0A*Estimasi Harga:* Rp ${Number(harga).toLocaleString('id-ID')}%0A*Alasan/Keterangan:* ${ket}`;
+            const text = `Halo Pengurus KSU Gumi Utara Sejati,%0A%0ASaya ingin mengusulkan produk sembako baru untuk GUS MART:%0A*Nama Barang:* ${nama}%0A*Estimasi Harga:* ${formatRupiah(harga)}%0A*Alasan/Keterangan:* ${ket}`;
             window.open(`https://wa.me/6281944502860?text=${text}`, '_blank');
             closeUsulModal();
             alert('Usulan produk berhasil dikirim via WhatsApp Admin!');
@@ -578,7 +1062,7 @@
 
             const btn = document.getElementById('mobile-menu-btn');
             const menu = document.getElementById('mobile-menu');
-            if(btn && menu) {
+            if (btn && menu) {
                 btn.addEventListener('click', () => {
                     menu.classList.toggle('hidden');
                 });
